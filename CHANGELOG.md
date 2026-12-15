@@ -4,6 +4,7 @@
 
 - Raised the default container build to [Go 1.27.5](https://go.dev/doc/devel/release#go1.27.5).
   The published container continues to use the CI runner's stable Go release.
+- Updated the server's go-jose dependency to 4.1.6 following the release checks.
 - Added compiler checks for both container build paths and Go vulnerability
   checks for the server and desktop companion. The MCP server reports 0.6.1.
 - Deployment policy, profiles and boot formats are unchanged. The
