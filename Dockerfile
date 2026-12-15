@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 FROM golang:${GO_VERSION}-bookworm AS build
 WORKDIR /src/server
 COPY server/ ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/minute2win-server .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/minute2win-server . && go version -m /out/minute2win-server
 RUN apt-get update && apt-get install -y --no-install-recommends libcap2-bin && rm -rf /var/lib/apt/lists/*
 
 FROM gcr.io/distroless/static-debian13:nonroot

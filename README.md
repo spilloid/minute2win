@@ -20,7 +20,7 @@ You type a machine's MAC address into a web page and pick a Windows profile. The
 
 minute2win is for you if you reimage Windows PCs regularly (a lab, a repair bench, a classroom) and want it to be one click and a reboot instead of a USB stick and twenty minutes of clicking through setup.
 
-The current version is **0.6.0**. It is available for public trials; start with a disposable VM. Here's honestly where Windows deployment stands:
+The current version is **0.6.1**. It is available for public trials; start with a disposable VM. Here's honestly where Windows deployment stands:
 
 - **Works:** the whole chain has run end to end on a disposable UEFI virtual machine: network boot, imaging, booting the new Windows, and the first-boot setup script.
 - **Tested:** the server and console have automated tests, and the Windows build is code-signed.

@@ -29,6 +29,51 @@ jobs:
           go test -race ./...
           # the release builds these; catch a platform break in the PR, not at the tag
           for t in windows/amd64 linux/arm64 linux/amd64; do GOOS=${t%/*} GOARCH=${t#*/} CGO_ENABLED=0 go build -o /dev/null .; done
+  container-compiler:
+    name: Check both container toolchains and local startup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Inspect the default and CI server binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          default=$(sed -n 's/^ARG GO_VERSION=//p' Dockerfile)
+          stable=$(go env GOVERSION)
+          for mode in default stable; do
+            args=()
+            expected="go$default"
+            if [[ "$mode" == stable ]]; then
+              expected=$stable
+              args=(--build-arg "GO_VERSION=${stable#go}")
+            fi
+            image="minute2win-check:$mode"
+            docker build "${args[@]}" -t "$image" .
+            cid=$(docker create "$image")
+            docker cp "$cid:/minute2win-server" "server-$mode"
+            docker rm "$cid"
+            go version -m "server-$mode" | tee "$mode.buildinfo"
+            test "$(head -1 "$mode.buildinfo" | awk '{print $2}')" = "$expected"
+            docker run --rm "$image" -help
+          done
+          ./server-default -listen 127.0.0.1:18082 -open=false -data="" &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:18082/api/state >/dev/null
+      - name: Check release dependencies and fixture image download
+        shell: bash
+        run: |
+          set -euo pipefail
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          for component in server desktop; do
+            (cd "$component" && CGO_ENABLED=0 govulncheck ./...)
+          done
+          cd server
+          CGO_ENABLED=0 go test -run '^TestLinuxRangeDownloadsAndRestart$' -v .
   windows:
     name: Windows server runtime tests
     runs-on: windows-latest

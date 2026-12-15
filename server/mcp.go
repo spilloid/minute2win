@@ -144,7 +144,7 @@ func (s *Server) mcpDispatch(ctx context.Context, b []byte) *rpcResponse {
 		if !supportedMCP(v) {
 			v = mcpVersion
 		}
-		result = map[string]any{"protocolVersion": v, "capabilities": map[string]any{"tools": map[string]any{}, "resources": map[string]any{}, "prompts": map[string]any{}}, "serverInfo": map[string]any{"name": "minute2win", "version": "0.6.0"}, "instructions": mcpInstructions}
+		result = map[string]any{"protocolVersion": v, "capabilities": map[string]any{"tools": map[string]any{}, "resources": map[string]any{}, "prompts": map[string]any{}}, "serverInfo": map[string]any{"name": "minute2win", "version": "0.6.1"}, "instructions": mcpInstructions}
 	case "ping":
 		result = map[string]any{}
 	case "tools/list":
